@@ -89,7 +89,9 @@ class CanvasCourseGradeSensor(
         return None
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(  # ty: ignore[invalid-property-type-override]
+        self,
+    ) -> float | None:
         """Return the current percentage score for this course."""
         course = self._get_current_course()
         if (
@@ -101,7 +103,9 @@ class CanvasCourseGradeSensor(
         return None
 
     @property
-    def extra_state_attributes(self) -> dict[str, Any]:
+    def extra_state_attributes(  # ty: ignore[invalid-property-type-override]
+        self,
+    ) -> dict[str, Any]:
         """Return extra course grade attributes."""
         course = self._get_current_course()
         attrs: dict[str, Any] = {

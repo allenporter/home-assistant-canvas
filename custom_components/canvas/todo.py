@@ -176,7 +176,9 @@ class CanvasTodoListEntity(
             self.async_write_ha_state()
 
     @property
-    def todo_items(self) -> list[TodoItem] | None:
+    def todo_items(  # ty: ignore[invalid-property-type-override]
+        self,
+    ) -> list[TodoItem] | None:
         """Return the current list of To-Do items."""
         return self._attr_todo_items
 

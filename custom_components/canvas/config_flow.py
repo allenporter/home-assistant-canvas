@@ -122,7 +122,8 @@ class CanvasConfigFlowHandler(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(
-                STEP_USER_DATA_SCHEMA, user_input
+                STEP_USER_DATA_SCHEMA,  # ty: ignore[invalid-argument-type]
+                user_input,
             ),
             errors=errors,
         )
@@ -156,7 +157,7 @@ class CanvasConfigFlowHandler(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=STEP_REAUTH_DATA_SCHEMA,
+            data_schema=STEP_REAUTH_DATA_SCHEMA,  # ty: ignore[invalid-argument-type]
             errors=errors,
         )
 
@@ -189,7 +190,8 @@ class CanvasConfigFlowHandler(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=self.add_suggested_values_to_schema(
-                STEP_USER_DATA_SCHEMA, reconfigure_entry.data
+                STEP_USER_DATA_SCHEMA,  # ty: ignore[invalid-argument-type]
+                reconfigure_entry.data,
             ),
             errors=errors,
         )
@@ -215,5 +217,5 @@ class CanvasOptionsFlowHandler(OptionsFlow):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema({}),
+            data_schema=vol.Schema({}),  # ty: ignore[invalid-argument-type]
         )
