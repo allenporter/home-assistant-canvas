@@ -250,8 +250,8 @@ class TestTier1ModelDeserialization:
 
         assert CanvasTerm.from_dict(None) is None
         assert CanvasTerm.from_dict({}) is None
-        assert CanvasTerm.from_dict([]) is None  # type: ignore[arg-type]
-        assert CanvasTerm.from_dict("invalid") is None  # type: ignore[arg-type]
+        assert CanvasTerm.from_dict([]) is None  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+        assert CanvasTerm.from_dict("invalid") is None  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
     def test_canvas_teacher_from_dict(self) -> None:
         """Test CanvasTeacher deserialization with full and minimal inputs."""
@@ -472,7 +472,7 @@ class TestTier1ModelDeserialization:
         # Non-dict returns None
         assert CanvasSubmission.from_dict(None) is None
         assert CanvasSubmission.from_dict({}) is None
-        assert CanvasSubmission.from_dict("invalid") is None  # type: ignore[arg-type]
+        assert CanvasSubmission.from_dict("invalid") is None  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
 
     def test_canvas_assignment_from_dict_embedded_submission(self) -> None:
         """Test CanvasAssignment deserialization with embedded and explicit submission."""
@@ -716,31 +716,31 @@ class TestModelImmutability:
         """CanvasUser instances cannot be mutated."""
         user = CanvasUser(id=1, name="Original")
         with pytest.raises(FrozenInstanceError):
-            user.name = "Mutated"  # type: ignore[misc]
+            user.name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_observee_immutability(self) -> None:
         """CanvasObservee instances cannot be mutated."""
         observee = CanvasObservee(id=2, name="Student")
         with pytest.raises(FrozenInstanceError):
-            observee.name = "Mutated"  # type: ignore[misc]
+            observee.name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_term_immutability(self) -> None:
         """CanvasTerm instances cannot be mutated."""
         term = CanvasTerm(id=3, name="Term 1")
         with pytest.raises(FrozenInstanceError):
-            term.name = "Mutated"  # type: ignore[misc]
+            term.name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_teacher_immutability(self) -> None:
         """CanvasTeacher instances cannot be mutated."""
         teacher = CanvasTeacher(id=4, display_name="Teacher")
         with pytest.raises(FrozenInstanceError):
-            teacher.display_name = "Mutated"  # type: ignore[misc]
+            teacher.display_name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_grade_immutability(self) -> None:
         """CanvasGrade instances cannot be mutated."""
         grade = CanvasGrade(current_score=90.0)
         with pytest.raises(FrozenInstanceError):
-            grade.current_score = 100.0  # type: ignore[misc]
+            grade.current_score = 100.0  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_enrollment_immutability(self) -> None:
         """CanvasEnrollment instances cannot be mutated."""
@@ -753,32 +753,32 @@ class TestModelImmutability:
             grade=grade,
         )
         with pytest.raises(FrozenInstanceError):
-            enrollment.role = "TeacherEnrollment"  # type: ignore[misc]
+            enrollment.role = "TeacherEnrollment"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_course_immutability(self) -> None:
         """CanvasCourse instances cannot be mutated."""
         course = CanvasCourse(id=5, name="Course")
         with pytest.raises(FrozenInstanceError):
-            course.name = "Mutated"  # type: ignore[misc]
+            course.name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_submission_immutability(self) -> None:
         """CanvasSubmission instances cannot be mutated."""
         sub = CanvasSubmission(id=6, assignment_id=10, user_id=20)
         with pytest.raises(FrozenInstanceError):
-            sub.score = 50.0  # type: ignore[misc]
+            sub.score = 50.0  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_assignment_immutability(self) -> None:
         """CanvasAssignment instances cannot be mutated."""
         asg = CanvasAssignment(id=7, course_id=5, name="Assignment")
         with pytest.raises(FrozenInstanceError):
-            asg.name = "Mutated"  # type: ignore[misc]
+            asg.name = "Mutated"  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_student_data_immutability(self) -> None:
         """CanvasStudentData instances cannot be mutated."""
         student = CanvasObservee(id=1, name="Student")
         student_data = CanvasStudentData(student=student, courses=(), assignments=())
         with pytest.raises(FrozenInstanceError):
-            student_data.student = CanvasObservee(id=2, name="Other")  # type: ignore[misc]
+            student_data.student = CanvasObservee(id=2, name="Other")  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_canvas_data_immutability(self) -> None:
         """CanvasData instances cannot be mutated."""
@@ -790,7 +790,7 @@ class TestModelImmutability:
             assignments_by_student={},
         )
         with pytest.raises(FrozenInstanceError):
-            canvas_data.user = CanvasUser(id=2, name="Other")  # type: ignore[misc]
+            canvas_data.user = CanvasUser(id=2, name="Other")  # type: ignore[misc]  # ty: ignore[invalid-assignment]
 
     def test_models_have_slots_defined(self) -> None:
         """Verify __slots__ attribute is defined on all models for memory optimization."""

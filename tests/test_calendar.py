@@ -10,8 +10,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
@@ -150,8 +150,9 @@ async def test_calendar_entities_and_device_registry_dual_students(
     await hass.async_block_till_done()
 
     # Verify device registry linking
-    device_quentin = device_registry.async_get_device(
-        identifiers={(DOMAIN, f"{mock_config_entry.unique_id}_6021")}
+    device_quentin = device_registry.async_get_device_by_identifier(
+        (DOMAIN, f"{mock_config_entry.unique_id}_6021"),
+        mock_config_entry.entry_id,
     )
     assert device_quentin is not None
     assert device_quentin.name == "Quentin Porter"
@@ -379,8 +380,9 @@ async def test_calendar_single_student_fallback_direct_login(
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
-    device = device_registry.async_get_device(
-        identifiers={(DOMAIN, f"{mock_config_entry.unique_id}_{TEST_USER_ID}")}
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, f"{mock_config_entry.unique_id}_{TEST_USER_ID}"),
+        mock_config_entry.entry_id,
     )
     assert device is not None
     assert device.name == "Allen Porter"
