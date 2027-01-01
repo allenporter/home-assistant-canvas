@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from homeassistant.components.todo import (
@@ -10,10 +10,13 @@ from homeassistant.components.todo import (
     TodoItemStatus,
 )
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
-
-from pytest_homeassistant.common import MockConfigEntry
+from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    mock_restore_cache_with_extra_data,
+)
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
 )
@@ -43,7 +46,7 @@ from .conftest import (
     build_mock_term_dict,
 )
 
-FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 def _setup_dual_student_routes(aioclient_mock: AiohttpClientMocker) -> None:
@@ -299,9 +302,9 @@ async def test_todo_manual_item_creation_update_and_deletion(
     )
     items = _extract_items(response, "todo.quentin_porter_assignments")
     assert len(items) == 2
-    manual_item = [
+    manual_item = next(
         i for i in items if i["summary"] == "Buy poster board for science fair"
-    ][0]
+    )
     manual_uid = manual_item["uid"]
 
     # Update the manual task
@@ -493,9 +496,9 @@ async def test_todo_entity_unit_edge_cases(
         )
     )
     assert entity.todo_items is not None
-    explicit_item = [
+    explicit_item = next(
         i for i in entity.todo_items if i.uid == "custom_explicit_uid_123"
-    ][0]
+    )
     assert explicit_item.status == TodoItemStatus.COMPLETED
 
     # Update Canvas item with partial fields
@@ -506,12 +509,12 @@ async def test_todo_entity_unit_edge_cases(
             status=TodoItemStatus.NEEDS_ACTION,
         )
     )
-    canvas_item = [i for i in entity.todo_items if i.uid == "134664"][0]
+    canvas_item = next(i for i in entity.todo_items if i.uid == "134664")
     assert canvas_item.summary == "Only new summary"
     assert canvas_item.status == TodoItemStatus.NEEDS_ACTION
 
     # Update Canvas item with status=None and summary=None (due date only)
-    new_due = datetime(2026, 9, 20, 12, 0, 0, tzinfo=timezone.utc)
+    new_due = datetime(2026, 9, 20, 12, 0, 0, tzinfo=UTC)
     await entity.async_update_todo_item(
         TodoItem(
             uid="134664",
@@ -519,7 +522,7 @@ async def test_todo_entity_unit_edge_cases(
             status=None,
         )
     )
-    canvas_item = [i for i in entity.todo_items if i.uid == "134664"][0]
+    canvas_item = next(i for i in entity.todo_items if i.uid == "134664")
     assert canvas_item.due == new_due
 
 
@@ -529,11 +532,6 @@ async def test_todo_state_restoration_on_startup(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test restoring completed and manual items across Home Assistant restarts."""
-    from homeassistant.core import State
-    from pytest_homeassistant.common import (
-        mock_restore_cache_with_extra_data,
-    )
-
     _setup_dual_student_routes(aioclient_mock)
 
     extra_data = CanvasTodoListExtraStoredData(
@@ -589,13 +587,13 @@ async def test_todo_state_restoration_on_startup(
     assert reconstructed.completed_uids == ["134664"]
 
     items = entity.todo_items or []
-    canvas_item = [i for i in items if i.uid == "134664"][0]
+    canvas_item = next(i for i in items if i.uid == "134664")
     assert canvas_item.status == TodoItemStatus.COMPLETED
     assert canvas_item.summary == "[AP US History] Custom Restored Title"
 
-    manual_item = [i for i in items if i.uid == "restored_manual_1"][0]
+    manual_item = next(i for i in items if i.uid == "restored_manual_1")
     assert manual_item.summary == "Restored Task"
-    assert manual_item.due == datetime(2026, 9, 15, 10, 0, 0, tzinfo=timezone.utc)
+    assert manual_item.due == datetime(2026, 9, 15, 10, 0, 0, tzinfo=UTC)
 
 
 async def test_todo_items_ordered_by_due_date(

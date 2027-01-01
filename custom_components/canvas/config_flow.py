@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 import logging
+from collections.abc import Mapping
 from typing import Any
-
 from urllib.parse import urlparse
 
 import voluptuous as vol
-
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -24,7 +22,6 @@ from .const import CONF_ACCESS_TOKEN, CONF_BASE_URL, DOMAIN
 from .exceptions import (
     CanvasAuthError,
     CanvasConnectionError,
-    CanvasError,
 )
 from .models import CanvasUser
 
@@ -87,9 +84,9 @@ class CanvasConfigFlowHandler(ConfigFlow, domain=DOMAIN):
             return user, errors
         except CanvasAuthError:
             errors["base"] = "invalid_auth"
-        except (CanvasConnectionError, TimeoutError):
+        except CanvasConnectionError, TimeoutError:
             errors["base"] = "cannot_connect"
-        except (CanvasError, Exception):
+        except Exception:  # noqa: BLE001
             errors["base"] = "unknown"
         return None, errors
 

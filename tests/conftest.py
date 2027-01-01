@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-
 from pytest_homeassistant.common import (
     MockConfigEntry,
 )
@@ -346,9 +346,15 @@ def build_link_header(
 
 
 @pytest.fixture(autouse=True)
+def freeze_time(freezer: FrozenDateTimeFactory) -> None:
+    """Freeze time to Fall 2026 so hardcoded term fixtures remain active."""
+    freezer.move_to(datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC))
+
+
+@pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(
     enable_custom_integrations: None,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Enable custom integration."""
     _ = enable_custom_integrations
     yield

@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -192,7 +192,7 @@ async def test_calendar_async_get_events_date_range_queries(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test async_get_events querying across various date ranges."""
-    apush_due = datetime(2026, 9, 1, 23, 59, 59, tzinfo=timezone.utc)
+    apush_due = datetime(2026, 9, 1, 23, 59, 59, tzinfo=UTC)
     _setup_dual_student_routes(aioclient_mock, apush_due=apush_due.isoformat())
 
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -206,8 +206,8 @@ async def test_calendar_async_get_events_date_range_queries(
     # 1. Window covering the assignment
     events = await entity.async_get_events(
         hass,
-        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=timezone.utc),
-        end_date=datetime(2026, 9, 2, 0, 0, 0, tzinfo=timezone.utc),
+        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=UTC),
+        end_date=datetime(2026, 9, 2, 0, 0, 0, tzinfo=UTC),
     )
     assert len(events) == 1
     event = events[0]
@@ -220,16 +220,16 @@ async def test_calendar_async_get_events_date_range_queries(
     # 2. Window strictly before the assignment
     events_before = await entity.async_get_events(
         hass,
-        start_date=datetime(2026, 8, 1, 0, 0, 0, tzinfo=timezone.utc),
-        end_date=datetime(2026, 8, 31, 0, 0, 0, tzinfo=timezone.utc),
+        start_date=datetime(2026, 8, 1, 0, 0, 0, tzinfo=UTC),
+        end_date=datetime(2026, 8, 31, 0, 0, 0, tzinfo=UTC),
     )
     assert len(events_before) == 0
 
     # 3. Window strictly after the assignment
     events_after = await entity.async_get_events(
         hass,
-        start_date=datetime(2026, 9, 10, 0, 0, 0, tzinfo=timezone.utc),
-        end_date=datetime(2026, 9, 20, 0, 0, 0, tzinfo=timezone.utc),
+        start_date=datetime(2026, 9, 10, 0, 0, 0, tzinfo=UTC),
+        end_date=datetime(2026, 9, 20, 0, 0, 0, tzinfo=UTC),
     )
     assert len(events_after) == 0
 
@@ -317,8 +317,8 @@ async def test_calendar_assignment_without_due_date_or_course_metadata(
 
     events = await entity.async_get_events(
         hass,
-        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=timezone.utc),
-        end_date=datetime(2026, 9, 3, 0, 0, 0, tzinfo=timezone.utc),
+        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=UTC),
+        end_date=datetime(2026, 9, 3, 0, 0, 0, tzinfo=UTC),
     )
     assert len(events) == 1
     assert events[0].summary == "[AP US History] Minimal Assignment"
@@ -330,8 +330,8 @@ async def test_calendar_assignment_without_due_date_or_course_metadata(
     coordinator.data.courses_by_student[6021] = ()
     events_unmapped = await entity.async_get_events(
         hass,
-        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=timezone.utc),
-        end_date=datetime(2026, 9, 3, 0, 0, 0, tzinfo=timezone.utc),
+        start_date=datetime(2026, 9, 1, 0, 0, 0, tzinfo=UTC),
+        end_date=datetime(2026, 9, 3, 0, 0, 0, tzinfo=UTC),
     )
     assert len(events_unmapped) == 1
     assert events_unmapped[0].summary == "Minimal Assignment"
@@ -416,7 +416,7 @@ async def test_calendar_service_call_get_events(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test querying calendar via Home Assistant calendar.get_events service call."""
-    apush_due = datetime(2026, 9, 1, 23, 59, 59, tzinfo=timezone.utc)
+    apush_due = datetime(2026, 9, 1, 23, 59, 59, tzinfo=UTC)
     _setup_dual_student_routes(aioclient_mock, apush_due=apush_due.isoformat())
 
     await hass.config_entries.async_setup(mock_config_entry.entry_id)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -10,9 +10,9 @@ from custom_components.canvas.filtering import (
     _to_utc,
     filter_active_courses,
     filter_pending_assignments,
+    is_actionable_todo_assignment,
     is_active_course,
     is_active_todo_assignment,
-    is_actionable_todo_assignment,
     is_in_class_activity,
     is_online_submission_assignment,
 )
@@ -25,7 +25,7 @@ from custom_components.canvas.models import (
     CanvasTerm,
 )
 
-FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 def test_to_utc_helper() -> None:
@@ -35,15 +35,15 @@ def test_to_utc_helper() -> None:
     naive_dt = datetime(2026, 8, 24, 12, 0, 0)
     aware_dt = _to_utc(naive_dt)
     assert aware_dt is not None
-    assert aware_dt.tzinfo == timezone.utc
-    assert aware_dt == datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+    assert aware_dt.tzinfo == UTC
+    assert aware_dt == datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
-    already_aware = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+    already_aware = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
     assert _to_utc(already_aware) == already_aware
 
     offset_dt = datetime(2026, 8, 24, 14, 0, 0, tzinfo=timezone(timedelta(hours=2)))
     converted_dt = _to_utc(offset_dt)
-    assert converted_dt == datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+    assert converted_dt == datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 def test_is_active_course_valid() -> None:
@@ -55,8 +55,8 @@ def test_is_active_course_valid() -> None:
         term=CanvasTerm(
             id=1,
             name="Fall 2026",
-            start_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
-            end_at=datetime(2026, 12, 20, tzinfo=timezone.utc),
+            start_at=datetime(2026, 8, 1, tzinfo=UTC),
+            end_at=datetime(2026, 12, 20, tzinfo=UTC),
             workflow_state="active",
         ),
         enrollments=(
@@ -179,8 +179,8 @@ def test_is_active_course_term_validation() -> None:
         term=CanvasTerm(
             id=1,
             name="Spring 2026",
-            start_at=datetime(2026, 1, 10, tzinfo=timezone.utc),
-            end_at=datetime(2026, 6, 1, tzinfo=timezone.utc),
+            start_at=datetime(2026, 1, 10, tzinfo=UTC),
+            end_at=datetime(2026, 6, 1, tzinfo=UTC),
             workflow_state="completed",
         ),
     )
@@ -207,7 +207,7 @@ def test_is_active_course_term_validation() -> None:
         term=CanvasTerm(
             id=3,
             name="Spring 2026",
-            end_at=datetime(2026, 6, 15, tzinfo=timezone.utc),
+            end_at=datetime(2026, 6, 15, tzinfo=UTC),
             workflow_state="active",
         ),
     )
@@ -221,7 +221,7 @@ def test_is_active_course_term_validation() -> None:
         term=CanvasTerm(
             id=4,
             name="Fall 2026",
-            end_at=datetime(2026, 12, 15, tzinfo=timezone.utc),
+            end_at=datetime(2026, 12, 15, tzinfo=UTC),
             workflow_state="active",
         ),
     )
@@ -249,7 +249,7 @@ def test_is_active_course_end_at_validation() -> None:
         id=113,
         name="Summer Math",
         workflow_state="available",
-        end_at=datetime(2026, 8, 1, tzinfo=timezone.utc),
+        end_at=datetime(2026, 8, 1, tzinfo=UTC),
     )
     assert is_active_course(c_past_end, now=FROZEN_NOW) is False
 
@@ -258,7 +258,7 @@ def test_is_active_course_end_at_validation() -> None:
         id=114,
         name="Fall Math",
         workflow_state="available",
-        end_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        end_at=datetime(2026, 12, 31, tzinfo=UTC),
     )
     assert is_active_course(c_future_end, now=FROZEN_NOW) is True
 
@@ -352,7 +352,7 @@ def test_is_active_todo_assignment_unlock_at() -> None:
         id=1,
         course_id=1,
         name="Future Exam",
-        unlock_at=datetime(2026, 9, 1, tzinfo=timezone.utc),
+        unlock_at=datetime(2026, 9, 1, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_future_lock, course, now=FROZEN_NOW) is False
 
@@ -361,7 +361,7 @@ def test_is_active_todo_assignment_unlock_at() -> None:
         id=2,
         course_id=1,
         name="Active Exam",
-        unlock_at=datetime(2026, 8, 20, tzinfo=timezone.utc),
+        unlock_at=datetime(2026, 8, 20, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_unlocked, course, now=FROZEN_NOW) is True
 
@@ -371,7 +371,7 @@ def test_is_active_todo_assignment_cloned_template_term_start() -> None:
     term = CanvasTerm(
         id=1,
         name="Fall 2026",
-        start_at=datetime(2026, 8, 15, tzinfo=timezone.utc),
+        start_at=datetime(2026, 8, 15, tzinfo=UTC),
     )
     course = CanvasCourse(id=1, name="AP Lit", term=term)
 
@@ -380,7 +380,7 @@ def test_is_active_todo_assignment_cloned_template_term_start() -> None:
         id=1,
         course_id=1,
         name="2024 Essay",
-        due_at=datetime(2024, 10, 15, tzinfo=timezone.utc),
+        due_at=datetime(2024, 10, 15, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_stale, course, now=FROZEN_NOW) is False
 
@@ -389,7 +389,7 @@ def test_is_active_todo_assignment_cloned_template_term_start() -> None:
         id=2,
         course_id=1,
         name="2026 Essay",
-        due_at=datetime(2026, 9, 15, tzinfo=timezone.utc),
+        due_at=datetime(2026, 9, 15, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_current, course, now=FROZEN_NOW) is True
 
@@ -399,7 +399,7 @@ def test_is_active_todo_assignment_cloned_template_course_start() -> None:
     course = CanvasCourse(
         id=1,
         name="Chemistry",
-        start_at=datetime(2026, 8, 15, tzinfo=timezone.utc),
+        start_at=datetime(2026, 8, 15, tzinfo=UTC),
         term=None,
     )
 
@@ -408,7 +408,7 @@ def test_is_active_todo_assignment_cloned_template_course_start() -> None:
         id=1,
         course_id=1,
         name="Old Lab",
-        due_at=datetime(2025, 5, 1, tzinfo=timezone.utc),
+        due_at=datetime(2025, 5, 1, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_stale, course, now=FROZEN_NOW) is False
 
@@ -417,7 +417,7 @@ def test_is_active_todo_assignment_cloned_template_course_start() -> None:
         id=2,
         course_id=1,
         name="Current Lab",
-        due_at=datetime(2026, 8, 25, tzinfo=timezone.utc),
+        due_at=datetime(2026, 8, 25, tzinfo=UTC),
     )
     assert is_active_todo_assignment(asg_valid, course, now=FROZEN_NOW) is True
 

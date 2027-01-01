@@ -7,8 +7,8 @@ from typing import Any
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import PERCENTAGE, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
-
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -21,6 +21,7 @@ from custom_components.canvas.const import (
     ENDPOINT_USERS_OBSERVEES,
     ENDPOINT_USERS_SELF,
 )
+from custom_components.canvas.models import CanvasCourse
 from custom_components.canvas.sensor import CanvasCourseGradeSensor
 
 from .conftest import (
@@ -421,8 +422,6 @@ async def test_sensor_coordinator_update_and_removal(
     assert sensor_entity.native_value == 97.8
 
     # Simulate student having multiple courses in coordinator to exercise search loop
-    from custom_components.canvas.models import CanvasCourse
-
     dummy_other_course = CanvasCourse(id=99999, name="Other Course")
     matching_course = CanvasCourse(id=7349, name="AP US History")
     coordinator.data.courses_by_student[6021] = (dummy_other_course, matching_course)

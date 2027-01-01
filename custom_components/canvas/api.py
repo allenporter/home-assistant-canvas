@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
 import logging
 import re
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urljoin
 
@@ -63,12 +63,15 @@ def _parse_next_link(link_header: str | None) -> str | None:
             for rel in rel_parts:
                 cleaned_rel = rel.strip().replace(" ", "")
                 if (
-                    'rel="next"' in cleaned_rel
-                    or "rel='next'" in cleaned_rel
-                    or "rel=next" in cleaned_rel
+                    (
+                        'rel="next"' in cleaned_rel
+                        or "rel='next'" in cleaned_rel
+                        or "rel=next" in cleaned_rel
+                    )
+                    and url_part.startswith("<")
+                    and url_part.endswith(">")
                 ):
-                    if url_part.startswith("<") and url_part.endswith(">"):
-                        return url_part[1:-1]
+                    return url_part[1:-1]
     return None
 
 
@@ -196,7 +199,7 @@ class CanvasApiClient:
 
                 return payload, response
 
-        except (TimeoutError, asyncio.TimeoutError) as err:
+        except TimeoutError as err:
             raise CanvasConnectionError(
                 f"Timeout connecting to Canvas LMS: {err}"
             ) from err

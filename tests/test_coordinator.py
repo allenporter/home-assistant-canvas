@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import aiohttp
-from freezegun.api import FrozenDateTimeFactory
 import pytest
-
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
-
 from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -50,7 +48,7 @@ from .conftest import (
     build_mock_term_dict,
 )
 
-FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 def _create_coordinator(
