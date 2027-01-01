@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -24,7 +24,6 @@ from custom_components.canvas.models import (
     _parse_float,
 )
 
-
 # ============================================================================
 # Section 1: Helper Deserializer & Parsing Tests
 # ============================================================================
@@ -39,40 +38,40 @@ class TestParserHelpers:
             # UTC timestamps with 'Z' suffix
             (
                 "2026-08-24T12:30:00Z",
-                datetime(2026, 8, 24, 12, 30, 0, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, tzinfo=UTC),
             ),
             (
                 "2026-01-01T00:00:00Z",
-                datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
+                datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC),
             ),
             (
                 "2026-12-31T23:59:59Z",
-                datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc),
+                datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC),
             ),
             # Microseconds / fractional seconds with 'Z'
             (
                 "2026-08-24T12:30:00.123456Z",
-                datetime(2026, 8, 24, 12, 30, 0, 123456, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, 123456, tzinfo=UTC),
             ),
             # Explicit +00:00 offset
             (
                 "2026-08-24T12:30:00+00:00",
-                datetime(2026, 8, 24, 12, 30, 0, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, tzinfo=UTC),
             ),
             # Positive timezone offsets (normalized to UTC)
             (
                 "2026-08-24T14:30:00+02:00",
-                datetime(2026, 8, 24, 12, 30, 0, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, tzinfo=UTC),
             ),
             # Negative timezone offsets (normalized to UTC)
             (
                 "2026-08-24T05:30:00-07:00",
-                datetime(2026, 8, 24, 12, 30, 0, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, tzinfo=UTC),
             ),
             # Naive ISO string (assumes UTC)
             (
                 "2026-08-24T12:30:00",
-                datetime(2026, 8, 24, 12, 30, 0, tzinfo=timezone.utc),
+                datetime(2026, 8, 24, 12, 30, 0, tzinfo=UTC),
             ),
         ],
     )
@@ -83,7 +82,7 @@ class TestParserHelpers:
         result = _parse_dt(input_val)
         assert result == expected
         assert result is not None
-        assert result.tzinfo == timezone.utc
+        assert result.tzinfo == UTC
 
     @pytest.mark.parametrize(
         "invalid_input",
@@ -234,8 +233,8 @@ class TestTier1ModelDeserialization:
         assert term is not None
         assert term.id == 413
         assert term.name == "Fall 2026"
-        assert term.start_at == datetime(2026, 8, 15, 0, 0, 0, tzinfo=timezone.utc)
-        assert term.end_at == datetime(2026, 12, 20, 23, 59, 59, tzinfo=timezone.utc)
+        assert term.start_at == datetime(2026, 8, 15, 0, 0, 0, tzinfo=UTC)
+        assert term.end_at == datetime(2026, 12, 20, 23, 59, 59, tzinfo=UTC)
         assert term.workflow_state == "active"
 
     def test_canvas_term_from_dict_minimal_and_invalid(self) -> None:
@@ -368,8 +367,8 @@ class TestTier1ModelDeserialization:
         assert course.name == "AP US History"
         assert course.course_code == "APUSH-101"
         assert course.account_id == 142
-        assert course.start_at == datetime(2026, 8, 15, 0, 0, 0, tzinfo=timezone.utc)
-        assert course.end_at == datetime(2026, 12, 20, 23, 59, 59, tzinfo=timezone.utc)
+        assert course.start_at == datetime(2026, 8, 15, 0, 0, 0, tzinfo=UTC)
+        assert course.end_at == datetime(2026, 12, 20, 23, 59, 59, tzinfo=UTC)
         assert course.workflow_state == "available"
 
         # Check nested term
@@ -424,8 +423,8 @@ class TestTier1ModelDeserialization:
         assert sub.workflow_state == "graded"
         assert sub.grade == "10"
         assert sub.score == 10.0
-        assert sub.submitted_at == datetime(2026, 8, 25, 14, 0, 0, tzinfo=timezone.utc)
-        assert sub.graded_at == datetime(2026, 8, 26, 10, 0, 0, tzinfo=timezone.utc)
+        assert sub.submitted_at == datetime(2026, 8, 25, 14, 0, 0, tzinfo=UTC)
+        assert sub.graded_at == datetime(2026, 8, 26, 10, 0, 0, tzinfo=UTC)
         assert sub.is_graded_or_excused is True
         assert sub.is_submitted is True
 
@@ -502,9 +501,7 @@ class TestTier1ModelDeserialization:
         assert assignment.course_id == 7349
         assert assignment.name == "Chapter 1 Reflection"
         assert assignment.description == "<p>Write reflection</p>"
-        assert assignment.due_at == datetime(
-            2026, 9, 1, 23, 59, 59, tzinfo=timezone.utc
-        )
+        assert assignment.due_at == datetime(2026, 9, 1, 23, 59, 59, tzinfo=UTC)
         assert assignment.points_possible == 10.0
         assert assignment.submission_types == ("online_text_entry", "online_upload")
         assert assignment.workflow_state == "published"

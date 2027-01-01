@@ -16,12 +16,10 @@ from unittest.mock import patch
 
 import aiohttp
 import pytest
-
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -573,9 +571,9 @@ def test_strings_and_translations_parity_and_completeness() -> None:
         en_data = json.load(f)
 
     # Parity check: strings.json and translations/en.json must be structurally identical
-    assert (
-        strings_data == en_data
-    ), "strings.json and translations/en.json must match exactly"
+    assert strings_data == en_data, (
+        "strings.json and translations/en.json must match exactly"
+    )
 
     # Required config flow steps
     steps = strings_data.get("config", {}).get("step", {})

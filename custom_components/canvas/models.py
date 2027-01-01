@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -15,11 +15,11 @@ def _parse_dt(val: Any) -> datetime | None:
     if not val or not isinstance(val, str) or not val.strip():
         return None
     try:
-        dt = datetime.fromisoformat(val.strip().replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(val.strip())
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc)
-    except (ValueError, TypeError):
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC)
+    except ValueError, TypeError:
         return None
 
 
@@ -28,17 +28,13 @@ def _parse_float(val: Any) -> float | None:
 
     Handles float, int, numeric strings, and returns None on invalid inputs or booleans.
     """
-    if (
-        val is None
-        or isinstance(val, bool)
-        or isinstance(val, (list, dict, set, tuple))
-    ):
+    if val is None or isinstance(val, (bool, list, dict, set, tuple)):
         return None
     if isinstance(val, str) and not val.strip():
         return None
     try:
         return float(val)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 

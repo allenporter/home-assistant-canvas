@@ -12,18 +12,16 @@ Challenger 1 Empirical Verification Suite:
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import aiohttp
 import pytest
-
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
-
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -57,7 +55,7 @@ from .conftest import (
     build_mock_term_dict,
 )
 
-FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 def _create_coordinator(

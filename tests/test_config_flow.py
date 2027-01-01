@@ -6,16 +6,15 @@ from unittest.mock import patch
 
 import aiohttp
 import pytest
-
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
+from custom_components.canvas.config_flow import _get_entry_title
 from custom_components.canvas.const import (
     CONF_ACCESS_TOKEN,
     CONF_BASE_URL,
@@ -682,8 +681,6 @@ async def test_options_flow_handler(
 
 def test_get_entry_title_fallback_when_host_empty() -> None:
     """Test _get_entry_title falls back to user name when host is empty."""
-    from custom_components.canvas.config_flow import _get_entry_title
-
     user = CanvasUser(id=12345, name="John Doe")
     assert _get_entry_title(user, "") == "John Doe"
 

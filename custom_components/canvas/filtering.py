@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from .const import (
     ACTIVE_ENROLLMENT_STATES,
@@ -20,8 +20,8 @@ def _to_utc(dt: datetime | None) -> datetime | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def is_active_course(course: CanvasCourse, now: datetime | None = None) -> bool:
@@ -30,7 +30,7 @@ def is_active_course(course: CanvasCourse, now: datetime | None = None) -> bool:
     Discards unnamed courses, non-available courses, inactive enrollments,
     and courses whose term/course end date is in the past.
     """
-    current_time = _to_utc(now) or datetime.now(timezone.utc)
+    current_time = _to_utc(now) or datetime.now(UTC)
 
     # 1. Filter out empty or placeholder course names
     if (
@@ -45,11 +45,10 @@ def is_active_course(course: CanvasCourse, now: datetime | None = None) -> bool:
         return False
 
     # 3. Check enrollment states (if enrollments are provided)
-    if course.enrollments:
-        if not any(
-            e.enrollment_state in ACTIVE_ENROLLMENT_STATES for e in course.enrollments
-        ):
-            return False
+    if course.enrollments and not any(
+        e.enrollment_state in ACTIVE_ENROLLMENT_STATES for e in course.enrollments
+    ):
+        return False
 
     # 4. Check term end date and workflow state
     if course.term is not None:
@@ -87,7 +86,7 @@ def is_active_todo_assignment(
     Discards non-graded placeholders, pre-term cloned syllabus templates,
     and already assessed/excused items.
     """
-    current_time = _to_utc(now) or datetime.now(timezone.utc)
+    current_time = _to_utc(now) or datetime.now(UTC)
 
     # 0. Reject assignments not belonging to this course
     if assignment.course_id != 0 and assignment.course_id != course.id:
@@ -130,10 +129,9 @@ def is_active_todo_assignment(
                 return False
 
     # 5. Graded or excused exclusion
-    if assignment.submission is not None and assignment.submission.is_graded_or_excused:
-        return False
-
-    return True
+    return not (
+        assignment.submission is not None and assignment.submission.is_graded_or_excused
+    )
 
 
 def filter_pending_assignments(

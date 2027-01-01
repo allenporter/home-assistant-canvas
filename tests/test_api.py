@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from urllib.parse import parse_qs
 
 import aiohttp
-from aiohttp.client_reqrep import ConnectionKey
 import pytest
-
+from aiohttp.client_reqrep import ConnectionKey
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.canvas.api import (
@@ -62,7 +59,6 @@ from .conftest import (
     TEST_USER_ID,
     build_link_header,
 )
-
 
 # ============================================================================
 # Section 1: Client Initialization, URL Normalization & Headers
@@ -152,10 +148,12 @@ class TestLinkHeaderParsing:
             ),
             # Multiple relations (current, next, first, last)
             (
-                '<https://canvas.example.edu/api/v1/courses?page=1>; rel="current", '
-                '<https://canvas.example.edu/api/v1/courses?page=2>; rel="next", '
-                '<https://canvas.example.edu/api/v1/courses?page=1>; rel="first", '
-                '<https://canvas.example.edu/api/v1/courses?page=5>; rel="last"',
+                (
+                    '<https://canvas.example.edu/api/v1/courses?page=1>; rel="current", '
+                    '<https://canvas.example.edu/api/v1/courses?page=2>; rel="next", '
+                    '<https://canvas.example.edu/api/v1/courses?page=1>; rel="first", '
+                    '<https://canvas.example.edu/api/v1/courses?page=5>; rel="last"'
+                ),
                 "https://canvas.example.edu/api/v1/courses?page=2",
             ),
             # Extra spaces around relation
@@ -165,9 +163,11 @@ class TestLinkHeaderParsing:
             ),
             # Terminal page (no rel="next")
             (
-                '<https://canvas.example.edu/api/v1/courses?page=5>; rel="current", '
-                '<https://canvas.example.edu/api/v1/courses?page=4>; rel="prev", '
-                '<https://canvas.example.edu/api/v1/courses?page=1>; rel="first"',
+                (
+                    '<https://canvas.example.edu/api/v1/courses?page=5>; rel="current", '
+                    '<https://canvas.example.edu/api/v1/courses?page=4>; rel="prev", '
+                    '<https://canvas.example.edu/api/v1/courses?page=1>; rel="first"'
+                ),
                 None,
             ),
             # Empty and None header
@@ -800,7 +800,7 @@ class TestExceptionMappingAndEdgeCases:
 
         aioclient_mock.get(
             f"{TEST_BASE_URL}{ENDPOINT_USERS_SELF}",
-            exc=asyncio.TimeoutError("Connection timed out"),
+            exc=TimeoutError("Connection timed out"),
         )
 
         with pytest.raises(

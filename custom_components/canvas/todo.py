@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from datetime import date, datetime, timezone
 import logging
+from dataclasses import dataclass, replace
+from datetime import UTC, date, datetime
 from typing import Any, Self
 from uuid import uuid4
 
@@ -176,7 +176,7 @@ class CanvasTodoListEntity(
             self.async_write_ha_state()
 
     @property
-    def todo_items(  # ty: ignore[invalid-property-type-override]
+    def todo_items(  # ty: ignore[incompatible-property-override]
         self,
     ) -> list[TodoItem] | None:
         """Return the current list of To-Do items."""
@@ -245,11 +245,11 @@ class CanvasTodoListEntity(
         due = item.due
         summary = item.summary or ""
         if due is None:
-            return (1, datetime.max.replace(tzinfo=timezone.utc), summary)
+            return (1, datetime.max.replace(tzinfo=UTC), summary)
         if isinstance(due, datetime):
-            due_dt = due if due.tzinfo is not None else due.replace(tzinfo=timezone.utc)
+            due_dt = due if due.tzinfo is not None else due.replace(tzinfo=UTC)
             return (0, due_dt, summary)
-        due_dt = datetime.combine(due, datetime.min.time(), tzinfo=timezone.utc)
+        due_dt = datetime.combine(due, datetime.min.time(), tzinfo=UTC)
         return (0, due_dt, summary)
 
     def _handle_coordinator_update(self) -> None:

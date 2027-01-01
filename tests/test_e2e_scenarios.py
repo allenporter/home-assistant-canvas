@@ -11,17 +11,11 @@ defined in TEST_INFRA.md:
 
 from __future__ import annotations
 
-import asyncio
-from datetime import datetime, timedelta, timezone
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
-from pytest_homeassistant.test_util.aiohttp import (
-    AiohttpClientMocker,
-)
-
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -29,6 +23,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
+)
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import (
+    AiohttpClientMocker,
 )
 
 from custom_components.canvas.api import CanvasApiClient
@@ -72,7 +70,7 @@ from .conftest import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=timezone.utc)
+FROZEN_NOW = datetime(2026, 8, 24, 12, 0, 0, tzinfo=UTC)
 
 
 async def async_fetch_coordinator_data(
@@ -1277,7 +1275,7 @@ async def test_scenario_5_network_dropout_and_token_expiration_recovery(
     aioclient_mock.clear_requests()
     aioclient_mock.get(
         f"{TEST_BASE_URL}{ENDPOINT_USERS_SELF}",
-        exc=asyncio.TimeoutError("Connection timed out"),
+        exc=TimeoutError("Connection timed out"),
     )
 
     await coordinator.async_refresh()
